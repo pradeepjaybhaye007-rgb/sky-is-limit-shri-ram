@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexPrep MPSC Pro — Rajyaseva & Combined AI Study Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74',
+              400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c',
+              800: '#9a3412', 900: '#7c2d12'
+            },
+            royal: {
+              50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .sentence-span { transition: background-color 0.2s ease; cursor: pointer; border-radius: 4px; padding: 1px 3px; }
+    .sentence-span:hover { background-color: rgba(234, 88, 12, 0.15); }
+    .sentence-active { background-color: #fde047 !important; color: #111827 !important; font-weight: 600; }
+    .dark .sentence-active { background-color: #eab308 !important; color: #0f172a !important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .nav-item.active { background: linear-gradient(90deg, #ea580c, #f97316); color: #ffffff; box-shadow: 0 4px 12px rgba(234,88,12,0.28); }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-amber-500 flex items-center justify-center text-white font-extrabold text-base shadow">M</div>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">ApexPrep <span class="text-brand-600 dark:text-brand-400">MPSC Pro</span></h1>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">Rajyaseva + Combined • 20-Yr PYQ Intelligence + AI</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAM MODE + AI LANG SWITCHER -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+        <button id="modeBtn-combined" onclick="setExamMode('combined')" class="px-2.5 py-1 rounded-lg transition">Combined (+1/-0.25)</button>
+        <button id="modeBtn-rajyaseva" onclick="setExamMode('rajyaseva')" class="px-2.5 py-1 rounded-lg transition">Rajyaseva (+2/-0.50)</button>
+      </div>
+
+      <select id="aiLangSelect" onchange="setAiLang(this.value)" title="AI Output Language" class="px-2 py-1.5 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <option value="English">AI: English</option>
+        <option value="Marathi">AI: मराठी</option>
+        <option value="Bilingual (English + Marathi)">AI: Eng + मराठी</option>
+      </select>
+
+      <button onclick="exportData()" title="Export Backup JSON" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">⬇</button>
+      <label title="Restore Backup JSON" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        ⬆<input type="file" accept=".json" class="hidden" onchange="importData(event)" />
+      </label>
+      <button onclick="toggleDarkMode()" id="darkModeBtn" title="Toggle Dark Mode" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">🌙</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 relative">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-3.5 flex flex-col gap-1 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 pt-20 lg:pt-4">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-3 transition">
+        <span>📊</span><span>Dashboard & Timer</span>
+      </button>
+      <button onclick="switchTab('ai')" data-tab="ai" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center justify-between transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="flex items-center gap-3"><span>✨</span><span>MPSC AI Research</span></span>
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">PRO</span>
+      </button>
+      <button onclick="switchTab('pyqmap')" data-tab="pyqmap" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center justify-between transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="flex items-center gap-3"><span>📈</span><span>20-Yr PYQ Weightage</span></span>
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">ROI</span>
+      </button>
+      <button onclick="switchTab('mock')" data-tab="mock" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span>📝</span><span>Mock Test Simulator</span>
+      </button>
+      <button onclick="switchTab('mistakes')" data-tab="mistakes" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center justify-between transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="flex items-center gap-3"><span>🎯</span><span>Mistake Notebook</span></span>
+        <span id="mistakeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300">0</span>
+      </button>
+      <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center justify-between transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="flex items-center gap-3"><span>🃏</span><span>Flashcards (SM-2)</span></span>
+        <span id="dueCardsBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">0</span>
+      </button>
+      <button onclick="switchTab('reader')" data-tab="reader" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span>🎧</span><span>Read-Aloud Reader</span>
+      </button>
+      <button onclick="switchTab('syllabus')" data-tab="syllabus" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-3 transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span>📚</span><span>MPSC Syllabus</span>
+      </button>
+
+      <div class="mt-auto pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+        <p class="font-bold text-slate-700 dark:text-slate-300">Active Mode: <span id="sidebarModeLabel" class="text-brand-600 dark:text-brand-400">Combined</span></p>
+        <p>Auto-saved locally. Use <b>⬇ Backup</b> weekly.</p>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-10 hidden lg:hidden" onclick="closeMobileMenu()"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto overflow-x-hidden">
+
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-gradient-to-r from-brand-600 to-amber-600 rounded-2xl p-5 text-white shadow-lg flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-orange-100">MPSC Combined (Grp B & C)</p>
+              <h2 class="text-xl font-extrabold mt-0.5">PSI / STI / ASO Target</h2>
+              <input type="date" id="combinedDateInput" onchange="updateExamDates()" class="mt-2 bg-white/15 border border-white/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none" />
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl px-5 py-3 text-center min-w-[100px]">
+              <div id="combinedDaysLeft" class="text-3xl font-extrabold">--</div>
+              <div class="text-[10px] uppercase tracking-wider text-orange-100">Days Left</div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white shadow-lg flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-indigo-100">MPSC Rajyaseva (State Services)</p>
+              <h2 class="text-xl font-extrabold mt-0.5">DC / DySP Target</h2>
+              <input type="date" id="rajyasevaDateInput" onchange="updateExamDates()" class="mt-2 bg-white/15 border border-white/25 rounded-lg px-2 py-1 text-white text-xs focus:outline-none" />
+            </div>
+            <div class="bg-white/15 backdrop-blur rounded-2xl px-5 py-3 text-center min-w-[100px]">
+              <div id="rajyasevaDaysLeft" class="text-3xl font-extrabold">--</div>
+              <div class="text-[10px] uppercase tracking-wider text-indigo-100">Days Left</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Focus Logged</p>
+            <p id="kpiStudyTime" class="text-2xl font-extrabold mt-1 text-brand-600 dark:text-brand-400">0m</p>
+            <p class="text-[11px] text-slate-400">Pomodoro + manual</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">MPSC MCQ Bank</p>
+            <p id="kpiQuestions" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0</p>
+            <p class="text-[11px] text-slate-400">Prelims + Expected Qs</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Due Flashcards</p>
+            <p id="kpiDueCards" class="text-2xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">0</p>
+            <p class="text-[11px] text-slate-400">Spaced repetition queue</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Syllabus Revised</p>
+            <p id="kpiSyllabus" class="text-2xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0%</p>
+            <p class="text-[11px] text-slate-400">Across R1–R3 cycles</p>
+          </div>
+        </div>
+
+        <!-- POMODORO & SUBJECT LOG -->
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center text-center">
+            <div class="w-full flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base">Focus Pomodoro Timer</h3>
+              <select id="pomoSubject" class="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5">
+                <option value="Maharashtra & Indian History">Maharashtra & Indian History</option>
+                <option value="Maharashtra & Indian Geography">Maharashtra & Indian Geography</option>
+                <option value="Polity & Panchayat Raj">Polity & Panchayat Raj</option>
+                <option value="Economy (India & MH)">Economy (India & MH)</option>
+                <option value="General Science">General Science</option>
+                <option value="Current Affairs & Schemes">Current Affairs & Schemes</option>
+                <option value="CSAT / Maths & Reasoning">CSAT / Maths & Reasoning</option>
+                <option value="Marathi & English Grammar">Marathi & English Grammar</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-4">
+              <button onclick="setPomodoroPreset(25, 5)" class="px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">25 / 5</button>
+              <button onclick="setPomodoroPreset(50, 10)" class="px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">50 / 10</button>
+              <button onclick="setPomodoroPreset(60, 10)" class="px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">60 / 10 (Combined)</button>
+              <button onclick="setCustomPomodoro()" class="px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">Custom</button>
+            </div>
+
+            <div id="pomoModeLabel" class="text-xs uppercase tracking-widest font-bold text-brand-600 dark:text-brand-400">Focus Session</div>
+            <div id="pomoDisplay" class="text-6xl font-extrabold tracking-tight tabular-nums my-2">50:00</div>
+
+            <div class="flex items-center gap-3 mt-4">
+              <button id="pomoStartBtn" onclick="togglePomodoro()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow">Start Focus</button>
+              <button onclick="resetPomodoro()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base">Subject-Wise Study Log</h3>
+              <button onclick="logManualMinutes()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">+ Log Minutes</button>
+            </div>
+            <div id="subjectLogsContainer" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. MPSC AI DEEP RESEARCH & CHAPTER ANALYZER ==================== -->
+      <section id="tab-ai" class="tab-section hidden space-y-5">
+        <!-- API KEY BAR -->
+        <div class="bg-gradient-to-r from-orange-50 to-amber-50 dark:from-brand-950/40 dark:to-amber-950/30 border border-orange-200 dark:border-brand-800/60 rounded-2xl p-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-sm sm:text-base flex items-center gap-2"><span>✨</span> Gemini AI Engine + Live Google Search Grounding</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" class="text-brand-600 dark:text-brand-400 underline font-semibold">Google AI Studio</a>. Saved privately in your browser only.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="password" id="geminiApiKeyInput" placeholder="Paste AIza... API Key" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 w-48 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <select id="geminiModelSelect" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Fast)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Deepest)</option>
+              </select>
+              <button onclick="saveApiKey()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white">Save Key</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-orange-200/70 dark:border-brand-800/40">
+            <p id="apiKeyStatus" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></p>
+            <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none">
+              <input type="checkbox" id="useSearchGrounding" checked class="w-4 h-4 accent-brand-600 rounded" />
+              <span>🌐 Live Web Deep Search (Latest MPSC Trends & Books)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SUB-TABS -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+          <button onclick="switchAiMode('topic')" id="aiModeBtn-topic" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white">🔍 Deep Topic Search & Expected MCQs</button>
+          <button onclick="switchAiMode('notes')" id="aiModeBtn-notes" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">📄 Chapter / Notes 20-Yr PYQ Analyzer</button>
+        </div>
+
+        <!-- MODE A: DEEP TOPIC RESEARCH -->
+        <div id="aiPanel-topic" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input type="text" id="aiTopicInput" placeholder="e.g., Samyukta Maharashtra Movement, 73rd Amendment Panchayat Raj, Godavari Basin, Vitamins..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <select id="aiExamTarget" class="px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="MPSC Combined (Group B & C) + Rajyaseva">Both: Combined + Rajyaseva</option>
+              <option value="MPSC Combined (Group B & C - High Speed MCQ)">MPSC Combined (MCQ Focus)</option>
+              <option value="MPSC Rajyaseva (Prelims + Descriptive Mains)">MPSC Rajyaseva (UPSC Pattern)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="text-slate-500 self-center">High-Yield MPSC:</span>
+              <button onclick="fillTopic('Social Reformers of Maharashtra (Phule, Shahu, Ambedkar, Agarkar)')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">MH Reformers</button>
+              <button onclick="fillTopic('Panchayat Raj & Maharashtra Zilla Parishad Act 1961')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">Panchayat Raj</button>
+              <button onclick="fillTopic('Physiography, Ghats & River Systems of Maharashtra')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">MH Rivers & Ghats</button>
+              <button onclick="fillTopic('Human Diseases, Vitamins & Blood Circulation (General Science)')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40">Science: Diseases</button>
+            </div>
+            <button onclick="runAiTopicResearch()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow flex items-center gap-2">
+              <span>✨</span><span>Deep Search & Predict MCQs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE B: CHAPTER / NOTES PYQ IMPORTANCE ANALYZER -->
+        <div id="aiPanel-notes" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Upload Chapter PDF / Paste Notes → Find What Actually Comes in MPSC!</h3>
+              <p class="text-xs text-slate-500">Checks your notes against 10–20 years of MPSC PYQ trends to separate Exam Gold from fluff, find missing gaps, and predict MCQs.</p>
+            </div>
+            <label class="px-3.5 py-2 text-xs font-bold rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 cursor-pointer hover:opacity-90">
+              📎 Upload Chapter .PDF / .TXT
+              <input type="file" accept=".pdf,.txt" class="hidden" onchange="loadFileIntoTextarea(event, 'aiNotesInput')" />
+            </label>
+          </div>
+          <input type="text" id="aiChapterNameInput" placeholder="Optional: Chapter / Topic Name (e.g., 1857 Revolt in Maharashtra, Monetary Policy, Classification of Plants)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          <textarea id="aiNotesInput" rows="7" placeholder="Paste your chapter notes, State Board text, class notes, or YouTube lecture transcript here..." class="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          <div class="flex justify-end">
+            <button onclick="runAiNotesPyqAnalysis()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-amber-500 hover:opacity-95 text-white font-bold text-sm shadow flex items-center gap-2">
+              <span>🔬</span><span>Analyze Importance vs 20-Yr PYQs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LOADING -->
+        <div id="aiLoading" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p id="aiLoadingText" class="font-semibold text-sm">Analyzing 20-year MPSC PYQ trends, standard Maharashtra books & generating high-probability MCQs...</p>
+        </div>
+
+        <!-- RESULT CONTAINER -->
+        <div id="aiResultContainer" class="hidden space-y-5"></div>
+      </section>
+
+      <!-- ==================== 3. 20-YEAR PYQ WEIGHTAGE MAP ==================== -->
+      <section id="tab-pyqmap" class="tab-section hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold">MPSC 10–20 Year PYQ Weightage & High-ROI Map</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Historical question frequency across MPSC Rajyaseva & Combined (2005–2025) with standard books & one-click AI Deep-Dive.</p>
+            </div>
+            <select id="pyqSubjectFilter" onchange="renderPyqMap()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+              <option value="ALL">All MPSC Subjects</option>
+              <option value="History">History (MH & India)</option>
+              <option value="Geography">Geography (MH & India)</option>
+              <option value="Polity">Polity & Panchayat Raj</option>
+              <option value="Economy">Economy</option>
+              <option value="General Science">General Science</option>
+              <option value="Environment">Environment</option>
+            </select>
+          </div>
+        </div>
+        <div id="pyqMapGrid" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== 4. MOCK TEST SIMULATOR ==================== -->
+      <section id="tab-mock" class="tab-section hidden space-y-6">
+        <div id="mockSetupView" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold">MPSC Mock Test Simulator</h2>
+              <p id="mockMarkingBanner" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openAddQuestionModal()" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">+ Add MCQ</button>
+              <button onclick="openBulkImportModal()" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">📥 Bulk JSON</button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Subject Filter</label>
+              <select id="mockSubjectFilter" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="ALL">All MPSC Subjects</option>
+                <option value="History">History (MH & India)</option>
+                <option value="Geography">Geography (MH & India)</option>
+                <option value="Polity">Polity & Panchayat Raj</option>
+                <option value="Economy">Economy</option>
+                <option value="General Science">General Science</option>
+                <option value="Environment">Environment</option>
+                <option value="Current Affairs">Current Affairs</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Duration (Minutes)</label>
+              <input type="number" id="mockDurationInput" value="15" min="1" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button onclick="startMockTest(false)" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow">Start MPSC Mock →</button>
+            </div>
+          </div>
+          <p id="mockBankCountText" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+
+        <!-- ACTIVE MOCK -->
+        <div id="mockActiveView" class="hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="mockProgressLabel" class="font-bold text-sm">Question 1 / 14</span>
+              <span id="mockQSubjectTag" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">History</span>
+              <span id="mockProbTag" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300"></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="mockTimerDisplay" class="font-mono font-extrabold text-base px-3 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">15:00</span>
+              <button onclick="submitMockTest()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs">Submit Test</button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+              <div id="mockQuestionText" class="text-sm sm:text-base font-medium leading-relaxed whitespace-pre-line mb-5"></div>
+              <div id="mockOptionsList" class="space-y-2.5 flex-1"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex gap-2">
+                  <button onclick="toggleReviewFlag()" id="markReviewBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-400 text-amber-700 dark:text-amber-300">⚑ Review</button>
+                  <button onclick="clearCurrentAnswer()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700">Clear</button>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="navQuestion(-1)" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800">← Prev</button>
+                  <button onclick="navQuestion(1)" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white">Next →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm h-fit">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Question Palette</h4>
+              <div id="mockPaletteGrid" class="grid grid-cols-5 gap-2 mb-4"></div>
+              <div class="text-[11px] space-y-1 text-slate-500">
+                <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span>Answered</p>
+                <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1.5"></span>Marked for Review</p>
+                <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700 mr-1.5"></span>Unanswered</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mockResultView" class="hidden space-y-5"></div>
+      </section>
+
+      <!-- ==================== 5. MISTAKE NOTEBOOK ==================== -->
+      <section id="tab-mistakes" class="tab-section hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">MPSC Mistake & Trap Notebook</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Wrong mock answers auto-log here. Spot MPSC date/name swaps, get AI mnemonics, and re-attempt.</p>
+          </div>
+          <button onclick="startMockTest(true)" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow whitespace-nowrap">🎯 Practice Mistakes Only</button>
+        </div>
+        <div id="mistakesList" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== 6. FLASHCARDS ==================== -->
+      <section id="tab-flashcards" class="tab-section hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">Spaced Repetition Flashcards</h2>
+            <p id="flashcardStatsText" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="fcSubjectFilter" onchange="renderFlashcardView()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+              <option value="ALL">All Subjects</option>
+              <option value="History">History</option>
+              <option value="Geography">Geography</option>
+              <option value="Polity">Polity</option>
+              <option value="Economy">Economy</option>
+              <option value="General Science">General Science</option>
+              <option value="Environment">Environment</option>
+            </select>
+            <button onclick="openAddFlashcardModal()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-600 hover:bg-brand-700 text-white">+ New Card</button>
+          </div>
+        </div>
+        <div id="flashcardStage" class="max-w-2xl mx-auto"></div>
+      </section>
+
+      <!-- ==================== 7. READ-ALOUD READER ==================== -->
+      <section id="tab-reader" class="tab-section hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold">Read-Aloud Reader (English & मराठी TTS + PDF)</h2>
+              <p class="text-xs text-slate-500">Load State Board PDFs, Lokrajya, or notes. Click any sentence to jump right there.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer">
+                📎 Load .PDF / .TXT
+                <input type="file" accept=".pdf,.txt" class="hidden" onchange="loadReaderFile(event)" />
+              </label>
+              <button onclick="sendReaderToAi()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-600 hover:bg-brand-700 text-white">🔬 Send to 20-Yr PYQ Analyzer</button>
+            </div>
+          </div>
+
+          <textarea id="readerInput" rows="4" placeholder="Paste Marathi or English notes here and click Load Text..." class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="prepareReaderText()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Load Text</button>
+            <button onclick="playReader()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">▶ Play</button>
+            <button onclick="pauseReader()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">⏸ Pause</button>
+            <button onclick="stopReader()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">⏹ Stop</button>
+            <div class="flex items-center gap-2 ml-auto text-xs">
+              <span class="font-semibold">Speed: <span id="rateVal">1.25x</span></span>
+              <input type="range" id="readerRate" min="0.75" max="2.5" step="0.25" value="1.25" oninput="document.getElementById('rateVal').textContent=this.value+'x'" class="w-24 accent-brand-600" />
+              <select id="voiceSelect" class="max-w-[170px] px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="readerOutput" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm leading-8 text-base min-h-[180px]">
+          <p class="text-slate-400 text-sm italic">Loaded text will appear here with live sentence highlighting...</p>
+        </div>
+      </section>
+
+      <!-- ==================== 8. MPSC SYLLABUS TRACKER ==================== -->
+      <section id="tab-syllabus" class="tab-section hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold">MPSC Rajyaseva & Combined Syllabus Tracker</h2>
+              <p class="text-xs text-slate-500">Track R1–R3 revisions and click confidence badges to cycle Weak → Medium → Strong.</p>
+            </div>
+            <button onclick="addCustomSyllabusTopic()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-600 text-white">+ Add Topic</button>
+          </div>
+          <div id="syllabusFilterPills" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="syllabusList" class="space-y-3"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div id="modalBox" class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl"></div>
+
+<script>
+// ==================== 20-YEAR MPSC PYQ WEIGHTAGE DATABASE ====================
+const PYQ_WEIGHTAGE_DATA = [
+  { subject: 'History', chapter: 'Social Reformers of Maharashtra (Phule, Shahu, Ambedkar, Agarkar, Karve, Shinde)', avgQs: '4–6 Qs / exam', past20Yr: '~85+ Qs', tier: 'Tier 1: Must-Do', books: 'State Board 11th History, Anil Kathare / S.S. Gathal', focus: 'Institutions founded, newspapers/books, exact years, and ideological differences.' },
+  { subject: 'History', chapter: '1857 Revolt & Peasant/Tribal Uprisings in Maharashtra (Ramoshi, Bhil, Deccan Riots)', avgQs: '2–3 Qs / exam', past20Yr: '~45+ Qs', tier: 'Tier 1: Must-Do', books: 'Gathal / Samadhan Mahajan + State Board', focus: 'Leaders (Umaji Naik, Vasudev Balwant Phadke), regions, and British officers who suppressed them.' },
+  { subject: 'History', chapter: 'Indian National Movement (1885–1947) & Gandhian Era + Samyukta Maharashtra', avgQs: '4–5 Qs / exam', past20Yr: '~90+ Qs', tier: 'Tier 1: Must-Do', books: 'Grover & Belhekar / Spectrum + 11th State Board', focus: 'Chronology of events, INC sessions in Maharashtra, acts (1909, 1919, 1935), and revolutionary organizations.' },
+  { subject: 'Geography', chapter: 'Physiography, Mountain Ranges, Peaks & Ghats of Maharashtra', avgQs: '3–4 Qs / exam', past20Yr: '~70+ Qs', tier: 'Tier 1: Must-Do', books: 'A.B. Savadi (Maharashtra Geography) + State Board 9th/10th', focus: 'North-to-South & West-to-East order of Sahyadri peaks (Kalsubai, Salher), ghats (Thal, Bhor, Kumbharli), and ranges.' },
+  { subject: 'Geography', chapter: 'River Systems of Maharashtra (Godavari, Krishna, Tapi, Konkan Rivers)', avgQs: '3–4 Qs / exam', past20Yr: '~75+ Qs', tier: 'Tier 1: Must-Do', books: 'A.B. Savadi / Deepstambh Geography', focus: 'Left/right bank tributaries, origins, sangams (confluences), dams, and percentage of catchment area.' },
+  { subject: 'Geography', chapter: 'Climate, Soils, Forests, Agriculture & Census 2011 (Maharashtra)', avgQs: '3–5 Qs / exam', past20Yr: '~80+ Qs', tier: 'Tier 1: Must-Do', books: 'A.B. Savadi + Maharashtra Economic Survey', focus: 'Districts with highest/lowest literacy, sex ratio, density, ST/SC population, and mineral belts (Vidarbha/Konkan).' },
+  { subject: 'Polity', chapter: 'Panchayat Raj & Maharashtra Zilla Parishad Act 1961 (Committees: Vasantrao Naik, P.B. Patil)', avgQs: '3–5 Qs / exam', past20Yr: '~85+ Qs', tier: 'Tier 1: Must-Do', books: 'Kishor Lavte (Panchayat Raj) + Ranjan Kolambe', focus: 'Gram Sabha meetings, ZP/Panchayat Samiti committees, no-confidence motion majority, and 73rd/74th Amendment articles.' },
+  { subject: 'Polity', chapter: 'Fundamental Rights, DPSP, Fundamental Duties & Constitutional Amendments', avgQs: '3–4 Qs / exam', past20Yr: '~75+ Qs', tier: 'Tier 1: Must-Do', books: 'M. Laxmikanth / Ranjan Kolambe', focus: 'Exact Article numbers, 42nd/44th/86th/101st-106th Amendments, writ jurisdiction, and Supreme Court landmark cases.' },
+  { subject: 'Polity', chapter: 'Parliament, State Legislature, Governor & Constitutional Bodies (CAG, ECI, UPSC/MPSC)', avgQs: '3–5 Qs / exam', past20Yr: '~80+ Qs', tier: 'Tier 1: Must-Do', books: 'M. Laxmikanth', focus: 'Governor’s discretionary powers, Article 163/200/213, MPSC composition & removal, Money Bill vs Finance Bill.' },
+  { subject: 'Economy', chapter: 'Five-Year Plans, NITI Aayog, Poverty & Unemployment Committees', avgQs: '3–4 Qs / exam', past20Yr: '~70+ Qs', tier: 'Tier 1: Must-Do', books: 'Kiran Desale (Part 1) / Ranjan Kolambe', focus: 'Lakdawala, Tendulkar, Rangarajan committee formulas, plan models (Harrod-Domar, Mahalanobis), and growth targets.' },
+  { subject: 'Economy', chapter: 'Banking, RBI Monetary Policy, Public Finance (Budget, GST, Deficits) & Balance of Payments', avgQs: '4–5 Qs / exam', past20Yr: '~85+ Qs', tier: 'Tier 1: Must-Do', books: 'Kiran Desale + MH & Union Economic Survey', focus: 'Repo/CRR/SLR impact, Fiscal/Revenue/Primary deficit formulas, GST Council, and Finance Commission (15th/16th).' },
+  { subject: 'General Science', chapter: 'Human Diseases, Nutrition (Vitamins), Blood & Organ Systems (Biology)', avgQs: '5–6 Qs / exam', past20Yr: '~110+ Qs', tier: 'Tier 1: Must-Do', books: 'State Board 8th–10th Science + Sachin Bhaske / Anil Kolte', focus: 'Bacterial vs Viral vs Protozoan diseases, vitamin chemical names & deficiencies, hormones, and plant/animal classification.' },
+  { subject: 'General Science', chapter: 'Physics (Light, Sound, Electricity, Units) & Chemistry (Periodic Table, Acids-Bases, Carbon)', avgQs: '5–6 Qs / exam', past20Yr: '~105+ Qs', tier: 'Tier 1: Must-Do', books: 'State Board 8th–10th Science + Sachin Bhaske', focus: 'Lens/mirror numericals, Ohm’s law, SI units, modern periodic table trends, pH values, and alloys/ores.' },
+  { subject: 'Environment', chapter: 'National Parks, Tiger Reserves & Ramsar Wetlands of Maharashtra + Biodiversity Acts', avgQs: '3–5 Qs / exam', past20Yr: '~60+ Qs', tier: 'Tier 2: High ROI', books: 'Tushar Ghorpade / Shankar IAS', focus: '6 Tiger Reserves of MH (Tadoba, Melghat, Pench, Sahyadri, Navegaon-Nagzira, Bor), Lonar & Nandur Madhmeshwar Ramsar sites.' }
+];
+
+// ==================== DEFAULT MPSC MCQS ====================
+const DEFAULT_QUESTIONS = [
+  {
+    id: 'm1', subject: 'History', prob: 'High (PYQ Core)',
+    q: 'Which of the following social reformers founded the "Depressed Classes Mission" in Mumbai in 1906?',
+    options: ['Mahatma Jyotirao Phule', 'Maharshi Vitthal Ramji Shinde', 'Dr. B. R. Ambedkar', 'Rajarshi Shahu Maharaj'],
+    ans: 1,
+    exp: 'Maharshi Vitthal Ramji Shinde founded the Depressed Classes Mission (Bharatiya Nirashrit Sahayyakari Mandali) on 18 October 1906 in Mumbai.'
+  },
+  {
+    id: 'm2', subject: 'History', prob: 'High (PYQ Core)',
+    q: 'Consider the following pairs of newspapers and their founders in Maharashtra:\n1. Sudharak : Gopal Ganesh Agarkar\n2. Darpan : Balshastri Jambhekar\n3. Deenbandhu : Krishnarao Bhalekar\n4. Bahishkrit Bharat : Dr. B. R. Ambedkar\n\nWhich of the above pairs are correctly matched?',
+    options: ['1 and 2 only', '1, 2 and 4 only', '2, 3 and 4 only', 'All 1, 2, 3 and 4'],
+    ans: 3,
+    exp: 'All four pairs are classic MPSC favorites and correctly matched. Darpan (1832) was the first Marathi newspaper.'
+  },
+  {
+    id: 'm3', subject: 'Geography', prob: 'High (PYQ Core)',
+    q: 'Arrange the following mountain peaks of Maharashtra in descending order of their height:\n1. Kalsubai\n2. Salher\n3. Mahabaleshwar\n4. Harishchandragad\n\nSelect the correct sequence:',
+    options: ['1 - 2 - 3 - 4', '1 - 2 - 4 - 3', '2 - 1 - 3 - 4', '1 - 3 - 2 - 4'],
+    ans: 0,
+    exp: 'Mnemonic "K-S-M-H-S-T": Kalsubai (1646 m) > Salher (1567 m) > Mahabaleshwar (1438 m) > Harishchandragad (1424 m).'
+  },
+  {
+    id: 'm4', subject: 'Geography', prob: 'High (PYQ Core)',
+    q: 'Which of the following mountain passes (Ghats) connects Mumbai to Nashik?',
+    options: ['Bhor Ghat', 'Thal (Kasara) Ghat', 'Kumbharli Ghat', 'Amba Ghat'],
+    ans: 1,
+    exp: 'Thal (Kasara) Ghat connects Mumbai–Nashik; Bhor (Khandala) Ghat connects Mumbai–Pune; Kumbharli connects Karad–Chiplun; Amba connects Kolhapur–Ratnagiri.'
+  },
+  {
+    id: 'm5', subject: 'Polity', prob: 'High (PYQ Core)',
+    q: 'The three-tier Panchayat Raj system in Maharashtra came into effect on 1 May 1962 based on the recommendations of which committee?',
+    options: ['Balwant Rai Mehta Committee', 'Vasantrao Naik Committee', 'L. N. Bongirwar Committee', 'P. B. Patil Committee'],
+    ans: 1,
+    exp: 'The Vasantrao Naik Committee (appointed 1960, report 1961) recommended giving primacy to the Zilla Parishad, leading to the Maharashtra Zilla Parishad and Panchayat Samitis Act, 1961 (effective 1 May 1962).'
+  },
+  {
+    id: 'm6', subject: 'Polity', prob: 'High (PYQ Core)',
+    q: 'Under the 73rd Constitutional Amendment Act, 1992, which of the following provisions are COMPULSORY (mandatory) for States?\n1. Direct elections to all seats in Panchayats at village, intermediate, and district levels\n2. Reservation of not less than 1/3rd seats for women\n3. Reservation of seats for Backward Classes (OBCs)\n4. Constitution of a State Finance Commission every 5 years\n\nSelect the correct answer:',
+    options: ['1, 2 and 4 only', '1 and 2 only', '2, 3 and 4 only', '1, 2, 3 and 4'],
+    ans: 0,
+    exp: 'Reservation for OBCs is a VOLUNTARY (discretionary) provision left to the State Legislature, whereas direct elections, 1/3rd women reservation, and State Finance Commission (Art. 243-I) are compulsory.'
+  },
+  {
+    id: 'm7', subject: 'Economy', prob: 'High (PYQ Core)',
+    q: 'Which of the following committees used "Mixed Recall Period (MRP)" for poverty estimation and recommended a poverty line based on per capita monthly expenditure in both rural and urban areas (2009)?',
+    options: ['Y. K. Alagh Committee', 'D. T. Lakdawala Committee', 'Suresh Tendulkar Committee', 'C. Rangarajan Committee'],
+    ans: 2,
+    exp: 'The Suresh Tendulkar Committee (2009) shifted away from calorie-based norms to Mixed Recall Period (MRP) and included private expenditure on health and education. Rangarajan (2014) used Modified Mixed Recall Period (MMRP).'
+  },
+  {
+    id: 'm8', subject: 'Economy', prob: 'Medium-High',
+    q: 'What is the formula for "Primary Deficit" in the Union/State Budget?',
+    options: ['Revenue Expenditure minus Revenue Receipts', 'Fiscal Deficit minus Interest Payments', 'Total Expenditure minus Total Receipts', 'Fiscal Deficit minus Capital Expenditure'],
+    ans: 1,
+    exp: 'Primary Deficit = Fiscal Deficit − Interest Payments. It indicates how much of government borrowing is needed to meet expenses other than past interest obligations.'
+  },
+  {
+    id: 'm9', subject: 'General Science', prob: 'High (PYQ Core)',
+    q: 'Match the following Vitamins with their chemical names:\n1. Vitamin B1 : Thiamine\n2. Vitamin B12 : Cyanocobalamin\n3. Vitamin C : Ascorbic Acid\n4. Vitamin K : Phylloquinone\n\nHow many of the above pairs are correctly matched?',
+    options: ['Only two', 'Only three', 'All four', 'Only one'],
+    ans: 2,
+    exp: 'All four are correctly matched. Vitamin B12 contains Cobalt; Vitamin K is essential for blood clotting.'
+  },
+  {
+    id: 'm10', subject: 'General Science', prob: 'High (PYQ Core)',
+    q: 'Which of the following diseases are caused by PROTOZOA?\n1. Malaria\n2. Kala-Azar (Leishmaniasis)\n3. Sleeping Sickness\n4. Dengue\n\nSelect the correct answer:',
+    options: ['1 and 2 only', '1, 2 and 3 only', '2, 3 and 4 only', '1, 2, 3 and 4'],
+    ans: 1,
+    exp: 'Malaria (Plasmodium), Kala-Azar (Leishmania), and Sleeping Sickness (Trypanosoma) are protozoan diseases. Dengue is caused by a Virus (transmitted by Aedes aegypti).'
+  },
+  {
+    id: 'm11', subject: 'Environment', prob: 'High (PYQ Core)',
+    q: 'Which of the following wetlands in Maharashtra are designated as Ramsar Sites?\n1. Nandur Madhmeshwar\n2. Lonar Lake\n3. Thane Creek\n\nSelect the correct answer:',
+    options: ['1 and 2 only', '2 and 3 only', '1 and 3 only', '1, 2 and 3'],
+    ans: 3,
+    exp: 'All three — Nandur Madhmeshwar (Nashik, MH’s first), Lonar Lake (Buldhana), and Thane Creek — are designated Ramsar Sites in Maharashtra.'
+  },
+  {
+    id: 'm12', subject: 'Geography', prob: 'Medium-High',
+    q: 'According to the 2011 Census, which district of Maharashtra recorded the HIGHEST density of population and which recorded the LOWEST?',
+    options: ['Mumbai Suburban (Highest) & Gadchiroli (Lowest)', 'Thane (Highest) & Sindhudurg (Lowest)', 'Mumbai City (Highest) & Gadchiroli (Lowest)', 'Pune (Highest) & Washim (Lowest)'],
+    ans: 0,
+    exp: 'Mumbai Suburban has the highest population density (~20,980/sq km) and Gadchiroli has the lowest (~74/sq km) in Maharashtra as per Census 2011.'
+  },
+  {
+    id: 'm13', subject: 'General Science', prob: 'High (PYQ Core)',
+    q: 'If three resistors of 2 Ω, 3 Ω, and 6 Ω are connected in PARALLEL, what is their equivalent resistance?',
+    options: ['11 Ω', '1 Ω', '0.5 Ω', '2 Ω'],
+    ans: 1,
+    exp: 'In parallel: 1/R = 1/2 + 1/3 + 1/6 = (3 + 2 + 1)/6 = 6/6 = 1. Therefore, R = 1 Ω. MPSC Combined regularly asks simple series/parallel circuit numericals.'
+  },
+  {
+    id: 'm14', subject: 'Polity', prob: 'High (PYQ Core)',
+    q: 'Under which Article of the Indian Constitution can the Governor of a State promulgate an Ordinance when the State Legislature is not in session?',
+    options: ['Article 123', 'Article 200', 'Article 213', 'Article 161'],
+    ans: 2,
+    exp: 'Article 213 empowers the Governor to promulgate Ordinances (President’s ordinance power is Article 123 — notice the digit swap 123 ↔ 213!).'
+  }
+];
+
+// ==================== DEFAULT MPSC FLASHCARDS ====================
+const DEFAULT_FLASHCARDS = [
+  { id: 'mfc1', subject: 'History', front: 'Satyashodhak Samaj — Founder, Date & Place', back: 'Founded by Mahatma Jyotirao Phule on 24 September 1873 in Pune.\nKey book: Gulamgiri (1873), Shetkaryacha Asud (1881).', nextReview: 0 },
+  { id: 'mfc2', subject: 'History', front: 'Dr. B. R. Ambedkar — Key Organizations & Years', back: '• Bahishkrit Hitakarini Sabha (1924)\n• Mahad Satyagraha (20 March 1927)\n• Independent Labour Party (1936)\n• Scheduled Castes Federation (1942)\n• People’s Education Society (1945)', nextReview: 0 },
+  { id: 'mfc3', subject: 'Geography', front: 'Top 5 Peaks of Maharashtra (Mnemonic: K-S-M-H-S)', back: '1. Kalsubai (1646 m, Ahmednagar)\n2. Salher (1567 m, Nashik)\n3. Mahabaleshwar (1438 m, Satara)\n4. Harishchandragad (1424 m)\n5. Saptashrungi (1416 m, Nashik)', nextReview: 0 },
+  { id: 'mfc4', subject: 'Geography', front: '6 Tiger Reserves of Maharashtra', back: '1. Melghat (Amravati)\n2. Tadoba-Andhari (Chandrapur)\n3. Pench (Nagpur)\n4. Sahyadri (Satara/Sangli/Kolhapur/Ratnagiri)\n5. Navegaon-Nagzira (Gondia/Bhandara)\n6. Bor (Wardha — smallest)', nextReview: 0 },
+  { id: 'mfc5', subject: 'Geography', front: 'Major River Basins of Maharashtra (% Area)', back: '• Godavari: ~49.5% (Largest)\n• Krishna-Bhima: ~22.6%\n• Tapi-Purna: ~16.7%\n• Konkan (West-flowing): ~10.7%\n• Narmada: ~0.5%', nextReview: 0 },
+  { id: 'mfc6', subject: 'Polity', front: 'Maharashtra Panchayat Raj Committees (Chronology)', back: '1. Vasantrao Naik (1960–61) — ZP primacy\n2. L. N. Bongirwar (1970–71)\n3. Baburao Kale (1980–81)\n4. P. B. Patil (1984–86) — Direct election of Sarpanch', nextReview: 0 },
+  { id: 'mfc7', subject: 'Polity', front: 'President vs Governor Articles (Easy Digit Trick)', back: '• Pardon: Art 72 (Pres) vs Art 161 (Gov)\n• Ordinance: Art 123 (Pres) vs Art 213 (Gov)\n• Money Bill: Art 110 (Centre) vs Art 199 (State)\n• Annual Financial Statement: Art 112 vs Art 202', nextReview: 0 },
+  { id: 'mfc8', subject: 'Economy', front: 'Poverty Estimation Committees in India', back: '• Alagh (1979): 2400 Rural / 2100 Urban kcal\n• Lakdawala (1993): State-specific CPI\n• Tendulkar (2009): MRP, no calorie anchor (21.9% BPL in 2011-12)\n• Rangarajan (2014): MMRP (29.5% BPL in 2011-12)', nextReview: 0 },
+  { id: 'mfc9', subject: 'General Science', front: 'Fat-Soluble vs Water-Soluble Vitamins', back: '• Fat-Soluble (ADEK): A (Retinol), D (Calciferol), E (Tocopherol), K (Phylloquinone)\n• Water-Soluble: B-Complex & C (Ascorbic Acid)', nextReview: 0 },
+  { id: 'mfc10', subject: 'General Science', front: 'SI Units Frequently Asked in MPSC Combined', back: '• Force: Newton | Pressure: Pascal | Work/Energy: Joule | Power: Watt\n• Electric Charge: Coulomb | Resistance: Ohm | Magnetic Flux: Weber\n• Frequency: Hertz | Luminous Intensity: Candela', nextReview: 0 },
+  { id: 'mfc11', subject: 'Environment', front: '3 Ramsar Sites of Maharashtra', back: '1. Nandur Madhmeshwar (Nashik — 2019)\n2. Lonar Lake (Buldhana — 2020, meteoric crater)\n3. Thane Creek Flamingo Sanctuary (2022)', nextReview: 0 },
+  { id: 'mfc12', subject: 'History', front: 'Samyukta Maharashtra Movement Key Dates', back: '• 1946: Samyukta Maharashtra Parishad (Belgaum)\n• 6 Feb 1956: Samyukta Maharashtra Samiti formed (Pune)\n• 1 May 1960: Maharashtra State formed (CM: Yashwantrao Chavan; 105/106 martyrs at Hutatma Chowk).', nextReview: 0 }
+];
+
+// ==================== DEFAULT MPSC SYLLABUS ====================
+const DEFAULT_SYLLABUS = [
+  { id: 'ms1', paper: 'Combined Prelims', topic: 'Modern History of India with Special Reference to Maharashtra', r1: false, r2: false, r3: false, conf: 'Weak', note: '11th State Board + Gathal' },
+  { id: 'ms2', paper: 'Combined Prelims', topic: 'Geography of Maharashtra, India & World', r1: false, r2: false, r3: false, conf: 'Weak', note: 'A.B. Savadi' },
+  { id: 'ms3', paper: 'Combined Prelims', topic: 'Indian Polity & Panchayat Raj (Maharashtra)', r1: false, r2: false, r3: false, conf: 'Weak', note: 'Kolambe / Laxmikanth + Lavte' },
+  { id: 'ms4', paper: 'Combined Prelims', topic: 'Indian Economy (Plans, Banking, Public Finance, Poverty)', r1: false, r2: false, r3: false, conf: 'Weak', note: 'Kiran Desale' },
+  { id: 'ms5', paper: 'Combined Prelims', topic: 'General Science (Physics, Chemistry, Biology, Hygiene)', r1: false, r2: false, r3: false, conf: 'Weak', note: 'State Board 8-10 + Bhaske' },
+  { id: 'ms6', paper: 'Combined Prelims', topic: 'Current Affairs (Maharashtra, National, International) + Maths/Reasoning', r1: false, r2: false, r3: false, conf: 'Medium', note: 'Simplified / Parikrama' },
+  { id: 'ms7', paper: 'Combined Mains', topic: 'Paper 1: Marathi Grammar & Vocabulary (50 Qs)', r1: false, r2: false, r3: false, conf: 'Weak', note: 'Mora Walimbe + Balasaheb Shinde' },
+  { id: 'ms8', paper: 'Combined Mains', topic: 'Paper 1: English Grammar & Comprehension (50 Qs)', r1: false, r2: false, r3: false, conf: 'Weak', note: 'M.J. Shaikh / Pal & Suri' },
+  { id: 'ms9', paper: 'Combined Mains', topic: 'Paper 2: GS, RTI Act 2005, Maharashtra Lokseva Hami Act 2015, Computer & IT', r1: false, r2: false, r3: false, conf: 'Weak', note: '' },
+  { id: 'ms10', paper: 'Rajyaseva Prelims', topic: 'GS Paper 1: History, Geography, Polity, Economy, Environment, Science', r1: false, r2: false, r3: false, conf: 'Weak', note: '200 Marks (+2/-0.50)' },
+  { id: 'ms11', paper: 'Rajyaseva Prelims', topic: 'CSAT Paper 2 (Qualifying 33% — Comprehension, Reasoning, Decision Making)', r1: false, r2: false, r3: false, conf: 'Medium', note: 'Qualifying' },
+  { id: 'ms12', paper: 'Rajyaseva Mains (Descriptive)', topic: 'GS-I: Indian & Maharashtra Heritage, History, Geography & Society', r1: false, r2: false, r3: false, conf: 'Weak', note: '250 Marks Descriptive' },
+  { id: 'ms13', paper: 'Rajyaseva Mains (Descriptive)', topic: 'GS-II: Constitution, Polity, Governance, Social Justice & IR', r1: false, r2: false, r3: false, conf: 'Weak', note: '250 Marks Descriptive' },
+  { id: 'ms14', paper: 'Rajyaseva Mains (Descriptive)', topic: 'GS-III: Economy, Agriculture, Sci-Tech, Environment & Internal Security', r1: false, r2: false, r3: false, conf: 'Weak', note: '250 Marks Descriptive' },
+  { id: 'ms15', paper: 'Rajyaseva Mains (Descriptive)', topic: 'GS-IV: Ethics, Integrity, Aptitude & Case Studies + Essay + Optional', r1: false, r2: false, r3: false, conf: 'Weak', note: 'UPSC Pattern' }
+];
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'apexprep_mpsc_pro_v2';
+let state = {
+  darkMode: false,
+  examMode: 'combined', // 'combined' (+1/-0.25) or 'rajyaseva' (+2/-0.50)
+  aiLang: 'English',
+  combinedDate: '2027-04-25',
+  rajyasevaDate: '2027-06-13',
+  apiKey: '',
+  apiModel: 'gemini-2.5-flash',
+  studyLogs: {
+    'Maharashtra & Indian History': 0, 'Maharashtra & Indian Geography': 0,
+    'Polity & Panchayat Raj': 0, 'Economy (India & MH)': 0,
+    'General Science': 0, 'Current Affairs & Schemes': 0,
+    'CSAT / Maths & Reasoning': 0, 'Marathi & English Grammar': 0
+  },
+  questions: DEFAULT_QUESTIONS,
+  mistakes: [],
+  flashcards: DEFAULT_FLASHCARDS,
+  syllabus: DEFAULT_SYLLABUS
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (e) { console.error(e); }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateBadgesAndKPIs();
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+// ==================== EXAM MODE & THEME ====================
+function setExamMode(mode) {
+  state.examMode = mode;
+  saveState();
+  applyExamModeUI();
+  showToast(mode === 'combined' ? 'Switched to MPSC Combined (+1 / -0.25)' : 'Switched to MPSC Rajyaseva (+2 / -0.50)');
+}
+function applyExamModeUI() {
+  const isComb = state.examMode === 'combined';
+  document.getElementById('modeBtn-combined').className = isComb
+    ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow-sm'
+    : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+  document.getElementById('modeBtn-rajyaseva').className = !isComb
+    ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white shadow-sm'
+    : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+  document.getElementById('sidebarModeLabel').textContent = isComb ? 'Combined (+1/-0.25)' : 'Rajyaseva (+2/-0.50)';
+  const banner = document.getElementById('mockMarkingBanner');
+  if (banner) {
+    banner.innerHTML = isComb
+      ? 'Active Mode: <b>MPSC Combined</b> • <b class="text-emerald-600">+1.0</b> Correct • <b class="text-rose-600">-0.25</b> Wrong (1/4th negative • Speed target: 36 sec/Q)'
+      : 'Active Mode: <b>MPSC Rajyaseva</b> • <b class="text-emerald-600">+2.0</b> Correct • <b class="text-rose-600">-0.50</b> Wrong (1/4th negative • UPSC-level depth)';
+  }
+}
+function setAiLang(val) { state.aiLang = val; saveState(); showToast('AI language set to ' + val); }
+
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', state.darkMode);
+  document.getElementById('darkModeBtn').textContent = state.darkMode ? '☀️' : '🌙';
+}
+function toggleDarkMode() { state.darkMode = !state.darkMode; applyTheme(); saveState(); }
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.remove('active');
+    if (b.dataset.tab === tabId) b.classList.add('active');
+  });
+  closeMobileMenu();
+  if (tabId === 'pyqmap') renderPyqMap();
+  if (tabId === 'mistakes') renderMistakes();
+  if (tabId === 'flashcards') renderFlashcardView();
+  if (tabId === 'syllabus') renderSyllabus();
+  if (tabId === 'mock') { applyExamModeUI(); updateMockBankCount(); }
+}
+
+document.getElementById('mobileMenuBtn').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+};
+function closeMobileMenu() {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.add('hidden');
+}
+
+// ==================== BACKUP / RESTORE ====================
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `apexprep_mpsc_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('MPSC Backup JSON downloaded!');
+}
+function importData(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try { state = { ...state, ...JSON.parse(ev.target.result) }; saveState(); initUI(); showToast('Backup restored!'); }
+    catch { showToast('Invalid JSON file.'); }
+  };
+  r.readAsText(f);
+}
+
+// ==================== DASHBOARD & POMODORO ====================
+function updateExamDates() {
+  state.combinedDate = document.getElementById('combinedDateInput').value;
+  state.rajyasevaDate = document.getElementById('rajyasevaDateInput').value;
+  saveState(); renderCountdowns();
+}
+function renderCountdowns() {
+  document.getElementById('combinedDateInput').value = state.combinedDate;
+  document.getElementById('rajyasevaDateInput').value = state.rajyasevaDate;
+  const calc = d => Math.max(0, Math.ceil((new Date(d + 'T00:00:00') - new Date()) / 86400000));
+  document.getElementById('combinedDaysLeft').textContent = calc(state.combinedDate);
+  document.getElementById('rajyasevaDaysLeft').textContent = calc(state.rajyasevaDate);
+}
+function updateBadgesAndKPIs() {
+  const totalMins = Object.values(state.studyLogs).reduce((a, b) => a + b, 0);
+  const h = Math.floor(totalMins / 60), m = totalMins % 60;
+  document.getElementById('kpiStudyTime').textContent = h > 0 ? `${h}h ${m}m` : `${m}m`;
+  document.getElementById('kpiQuestions').textContent = state.questions.length;
+
+  const due = state.flashcards.filter(c => (c.nextReview || 0) <= Date.now()).length;
+  document.getElementById('kpiDueCards').textContent = due;
+  document.getElementById('dueCardsBadge').textContent = due;
+  document.getElementById('mistakeBadge').textContent = state.mistakes.length;
+
+  const totalC = state.syllabus.length * 3;
+  const doneC = state.syllabus.reduce((s, x) => s + (x.r1?1:0) + (x.r2?1:0) + (x.r3?1:0), 0);
+  document.getElementById('kpiSyllabus').textContent = (totalC ? Math.round((doneC / totalC) * 100) : 0) + '%';
+  renderSubjectLogs();
+}
+function renderSubjectLogs() {
+  const container = document.getElementById('subjectLogsContainer');
+  const maxVal = Math.max(60, ...Object.values(state.studyLogs));
+  container.innerHTML = Object.entries(state.studyLogs).map(([subj, mins]) => {
+    const pct = Math.min(100, Math.round((mins / maxVal) * 100));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return `
+      <div>
+        <div class="flex justify-between text-xs font-medium mb-1">
+          <span class="truncate pr-2">${subj}</span><span class="text-slate-500 whitespace-nowrap">${h>0?h+'h ':''}${m}m</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full bg-brand-500 rounded-full" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+function logManualMinutes() {
+  const subj = document.getElementById('pomoSubject').value;
+  const mins = parseInt(prompt(`Log minutes for ${subj}:`, '30'));
+  if (!isNaN(mins) && mins > 0) { state.studyLogs[subj] = (state.studyLogs[subj] || 0) + mins; saveState(); showToast(`+${mins}m logged to ${subj}`); }
+}
+
+let pomoFocusMin = 50, pomoBreakMin = 10, pomoSecLeft = 3000, pomoRunning = false, pomoIsBreak = false, pomoInt = null;
+function setPomodoroPreset(f, b) { pomoFocusMin = f; pomoBreakMin = b; resetPomodoro(); }
+function setCustomPomodoro() {
+  const f = parseInt(prompt('Focus minutes:', '45')), b = parseInt(prompt('Break minutes:', '10'));
+  if (f > 0 && b > 0) setPomodoroPreset(f, b);
+}
+function updatePomoDisplay() {
+  const m = String(Math.floor(pomoSecLeft / 60)).padStart(2, '0');
+  const s = String(pomoSecLeft % 60).padStart(2, '0');
+  document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+  document.getElementById('pomoModeLabel').textContent = pomoIsBreak ? 'Break Time' : 'Focus Session';
+}
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.setValueAtTime(620, ctx.currentTime); g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+    osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.8);
+  } catch {}
+}
+function togglePomodoro() {
+  const btn = document.getElementById('pomoStartBtn');
+  if (pomoRunning) { clearInterval(pomoInt); pomoRunning = false; btn.textContent = 'Resume'; }
+  else {
+    pomoRunning = true; btn.textContent = 'Pause';
+    pomoInt = setInterval(() => {
+      pomoSecLeft--;
+      if (pomoSecLeft <= 0) {
+        clearInterval(pomoInt); pomoRunning = false; playChime();
+        if (!pomoIsBreak) {
+          const s = document.getElementById('pomoSubject').value;
+          state.studyLogs[s] = (state.studyLogs[s] || 0) + pomoFocusMin;
+          saveState(); showToast(`Done! +${pomoFocusMin}m logged to ${s}`);
+          pomoIsBreak = true; pomoSecLeft = pomoBreakMin * 60;
+        } else {
+          pomoIsBreak = false; pomoSecLeft = pomoFocusMin * 60; showToast('Break over!');
+        }
+        btn.textContent = 'Start';
+      }
+      updatePomoDisplay();
+    }, 1000);
+  }
+}
+function resetPomodoro() {
+  clearInterval(pomoInt); pomoRunning = false; pomoIsBreak = false;
+  pomoSecLeft = pomoFocusMin * 60;
+  document.getElementById('pomoStartBtn').textContent = 'Start Focus';
+  updatePomoDisplay();
+}
+
+// ==================== MPSC AI ENGINE (WITH LIVE SEARCH GROUNDING) ====================
+function initApiKeyUI() {
+  document.getElementById('geminiApiKeyInput').value = state.apiKey || '';
+  document.getElementById('geminiModelSelect').value = state.apiModel || 'gemini-2.5-flash';
+  document.getElementById('aiLangSelect').value = state.aiLang || 'English';
+  updateApiKeyStatus();
+}
+function saveApiKey() {
+  state.apiKey = document.getElementById('geminiApiKeyInput').value.trim();
+  state.apiModel = document.getElementById('geminiModelSelect').value;
+  saveState(); updateApiKeyStatus(); showToast('Gemini API settings saved!');
+}
+function updateApiKeyStatus() {
+  const el = document.getElementById('apiKeyStatus');
+  el.innerHTML = state.apiKey
+    ? `<span class="text-emerald-600 dark:text-emerald-400">● Connected</span> (${state.apiModel})`
+    : `<span class="text-amber-600 dark:text-amber-400">● Paste your free Google AI Studio key above to unlock MPSC AI Research.</span>`;
+}
+function switchAiMode(mode) {
+  document.getElementById('aiPanel-topic').classList.toggle('hidden', mode !== 'topic');
+  document.getElementById('aiPanel-notes').classList.toggle('hidden', mode !== 'notes');
+  document.getElementById('aiModeBtn-topic').className = mode === 'topic'
+    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white'
+    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+  document.getElementById('aiModeBtn-notes').className = mode === 'notes'
+    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white'
+    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+}
+function fillTopic(t) { document.getElementById('aiTopicInput').value = t; }
+
+function extractJsonRobust(text) {
+  const fence = text.match(/```json\s*([\s\S]*?)```/i) || text.match(/```\s*([\s\S]*?)```/i);
+  const candidate = fence ? fence[1].trim() : text.trim();
+  const start = candidate.indexOf('{'), end = candidate.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('AI response did not contain valid JSON.');
+  return JSON.parse(candidate.slice(start, end + 1));
+}
+
+async function callGeminiAPI(prompt, expectJson = true, useSearch = false) {
+  if (!state.apiKey) { showToast('Save your free Gemini API key first!'); throw new Error('Missing API Key'); }
+  const model = state.apiModel || 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+
+  const buildBody = (withSearch) => {
+    const b = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.35 }
+    };
+    if (withSearch) {
+      b.tools = [{ google_search: {} }];
+    } else if (expectJson) {
+      b.generationConfig.responseMimeType = 'application/json';
+    }
+    return b;
+  };
+
+  let res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(useSearch)) });
+  // Fallback seamlessly if google_search is unsupported on a specific key/model tier
+  if (!res.ok && useSearch) {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildBody(false)) });
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+  const sources = (data.candidates?.[0]?.groundingMetadata?.groundingChunks || [])
+    .filter(c => c.web?.uri).map(c => ({ title: c.web.title || c.web.uri, uri: c.web.uri }));
+
+  if (!expectJson) return { text, sources };
+  return { data: extractJsonRobust(text), sources };
+}
+
+let lastAiResult = null;
+
+async function runAiTopicResearch() {
+  const topic = document.getElementById('aiTopicInput').value.trim();
+  const target = document.getElementById('aiExamTarget').value;
+  const useSearch = document.getElementById('useSearchGrounding').checked;
+  if (!topic) return showToast('Enter an MPSC topic first.');
+
+  document.getElementById('aiLoading').classList.remove('hidden');
+  document.getElementById('aiLoadingText').textContent = useSearch
+    ? 'Running Live Web Deep Search + 20-Yr MPSC PYQ analysis & generating high-probability MCQs...'
+    : 'Analyzing 20-Yr MPSC PYQ trends, standard books & generating expected MCQs...';
+  document.getElementById('aiResultContainer').classList.add('hidden');
+
+  const prompt = `You are Maharashtra's #1 MPSC (Rajyaseva + Combined Group B & C) strategist and topper mentor.
+Analyze the topic: "${topic}" specifically for "${target}".
+Output language: ${state.aiLang}. (Note: Keep JSON keys strictly in English, write values in ${state.aiLang}).
+
+Return ONLY a valid JSON object inside \`\`\`json ... \`\`\` with this exact structure:
+{
+  "mode": "topic",
+  "title": "Topic Title",
+  "subject": "History | Geography | Polity | Economy | General Science | Environment | Current Affairs",
+  "pyqWeightage": {
+    "roiLevel": "HIGH ROI | MEDIUM ROI | SELECTIVE",
+    "est20YrQuestions": "e.g., ~25–35 Qs in last 15–20 years (Rajyaseva + Combined)",
+    "combinedRelevance": "1-2 sentences on how MPSC Combined (PSI/STI/ASO) asks factual/pair-matching Qs here",
+    "rajyasevaRelevance": "1-2 sentences on how MPSC Rajyaseva (Prelims + Descriptive Mains) tests this topic"
+  },
+  "recommendedBooks": [
+    { "book": "Exact standard MPSC Book & Author (e.g., State Board 11th, A.B. Savadi, Ranjan Kolambe, Kiran Desale, Gathal, Laxmikanth, Sachin Bhaske)", "chapter": "Specific chapter/pages to read" }
+  ],
+  "mustMemorizeFacts": ["High-yield fact/date/article/figure 1", "Fact 2", "Fact 3", "Fact 4", "Fact 5", "Fact 6"],
+  "mpscTraps": ["Common trap 1 where MPSC swaps dates/names/words", "Trap 2", "Trap 3"],
+  "mnemonic": "Catchy Marathi/English memory trick",
+  "rajyasevaMains": {
+    "question": "A likely 15-mark descriptive Rajyaseva Mains question",
+    "structure": ["Intro point", "Core dimension 1", "Core dimension 2", "Maharashtra-specific example/way forward"]
+  },
+  "expectedMcqs": [
+    {
+      "probability": "92% High Probability | 85% Trend-Based | 80% Repeated Pattern",
+      "style": "Combined Factual | Rajyaseva Multi-Statement | Match-the-Pairs",
+      "q": "Authentic MPSC MCQ (use \\n for statements/pairs)",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "ans": 0,
+      "exp": "Detailed explanation + why other options are traps"
+    }
+  ],
+  "flashcards": [
+    { "front": "Short term/date/concept", "back": "Crisp exam-ready recall answer" }
+  ],
+  "youtubeQueries": ["Best MPSC YouTube search query 1", "Query 2", "Query 3"]
+}
+Generate exactly 5 high-probability expected MCQs and 5 flashcards.`;
+
+  try {
+    const { data, sources } = await callGeminiAPI(prompt, true, useSearch);
+    data._sources = sources;
+    lastAiResult = data;
+    renderAiResult(data);
+  } catch (e) {
+    showToast('AI Error: ' + e.message);
+  } finally {
+    document.getElementById('aiLoading').classList.add('hidden');
+  }
+}
+
+async function runAiNotesPyqAnalysis() {
+  const notes = document.getElementById('aiNotesInput').value.trim();
+  const chapterName = document.getElementById('aiChapterNameInput').value.trim() || 'Uploaded Chapter Notes';
+  if (!notes) return showToast('Upload a PDF/TXT or paste your chapter notes first.');
+
+  document.getElementById('aiLoading').classList.remove('hidden');
+  document.getElementById('aiLoadingText').textContent = 'Scanning your notes against 10–20 years of MPSC PYQ patterns to highlight Exam Gold & predict MCQs...';
+  document.getElementById('aiResultContainer').classList.add('hidden');
+
+  const clipped = notes.slice(0, 22000);
+  const prompt = `You are an expert MPSC (Rajyaseva + Combined Group B & C) exam analyst with deep mastery of the past 10–20 years of MPSC PYQs (2005–2025).
+A student uploaded/pasted their notes for "${chapterName}".
+Analyze the notes strictly from an MPSC exam-cracking perspective. Output language: ${state.aiLang} (keep JSON keys in English).
+
+STUDENT NOTES:
+"""${clipped}"""
+
+Return ONLY a valid JSON object inside \`\`\`json ... \`\`\` with this exact structure:
+{
+  "mode": "notes",
+  "title": "Chapter / Notes PYQ Audit: ${chapterName}",
+  "subject": "History | Geography | Polity | Economy | General Science | Environment | Current Affairs",
+  "pyqWeightage": {
+    "roiLevel": "HIGH ROI | MEDIUM ROI | LOW ROI",
+    "est20YrQuestions": "Estimated number of Qs from this exact chapter in the last 10–20 years of MPSC (Rajyaseva + Combined)",
+    "combinedRelevance": "How frequently and in what exact pattern MPSC Combined asks from this chapter",
+    "rajyasevaRelevance": "How MPSC Rajyaseva tests this chapter"
+  },
+  "mustMemorizeFacts": ["MOST IMPORTANT exam-gold points directly from the uploaded notes that MPSC actually asks (6–8 crisp bullets)"],
+  "safeToSkip": ["Parts/details in these notes that are low-yield or rarely asked in MPSC so the student doesn't waste time (2–4 bullets)"],
+  "missingGaps": ["Important PYQ sub-topics from this chapter that are MISSING from the student's notes (3–4 bullets)"],
+  "recommendedBooks": [
+    { "book": "Best MPSC Author/Book to fill the missing gaps", "chapter": "Relevant chapter/topic" }
+  ],
+  "mpscTraps": ["Trap 1 in this chapter", "Trap 2", "Trap 3"],
+  "mnemonic": "Memory trick for the hardest facts in these notes",
+  "expectedMcqs": [
+    {
+      "probability": "90% High Probability | 85% Expected PYQ Twist",
+      "style": "Combined MCQ | Rajyaseva Multi-Statement",
+      "q": "Authentic MPSC MCQ based on the notes + PYQ angle",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "ans": 0,
+      "exp": "Clear explanation"
+    }
+  ],
+  "flashcards": [
+    { "front": "Key fact/question from notes", "back": "Crisp recall answer" }
+  ],
+  "youtubeQueries": ["Best MPSC revision video search 1", "Search 2"]
+}
+Generate exactly 5 high-probability MCQs and 5 flashcards.`;
+
+  try {
+    const { data, sources } = await callGeminiAPI(prompt, true, false);
+    data._sources = sources;
+    lastAiResult = data;
+    renderAiResult(data);
+  } catch (e) {
+    showToast('AI Error: ' + e.message);
+  } finally {
+    document.getElementById('aiLoading').classList.add('hidden');
+  }
+}
+
+function renderAiResult(r) {
+  const box = document.getElementById('aiResultContainer');
+  box.classList.remove('hidden');
+
+  const roi = r.pyqWeightage?.roiLevel || 'HIGH ROI';
+  const roiCls = roi.includes('HIGH') ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+    : roi.includes('MEDIUM') ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+
+  const booksHtml = (r.recommendedBooks || []).map(b => `
+    <li class="flex items-start gap-2"><span class="text-brand-600 font-bold">📖</span><span><b>${escapeHtml(b.book)}</b> — ${escapeHtml(b.chapter || '')}</span></li>
+  `).join('');
+
+  const ytHtml = (r.youtubeQueries || []).map(q => `
+    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' MPSC')}" target="_blank"
+       class="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:underline">▶ ${escapeHtml(q)}</a>
+  `).join('');
+
+  const sourcesHtml = (r._sources && r._sources.length) ? `
+    <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+      <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">🌐 Live Web Sources Grounded</h4>
+      <div class="flex flex-wrap gap-2">
+        ${r._sources.slice(0, 6).map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400 hover:underline truncate max-w-[240px]">${escapeHtml(s.title)}</a>`).join('')}
+      </div>
+    </div>` : '';
+
+  box.innerHTML = `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+      <!-- HEADER & SYNC ACTIONS -->
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">${escapeHtml(r.subject || 'MPSC')}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${roiCls}">${escapeHtml(roi)}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">📊 ${escapeHtml(r.pyqWeightage?.est20YrQuestions || '10–20 Yr PYQ Analyzed')}</span>
+          </div>
+          <h3 class="text-xl font-extrabold mt-2">${escapeHtml(r.title || 'MPSC Intelligence Report')}</h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="syncAiMcqs()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Sync ${(r.expectedMcqs||[]).length} Expected MCQs</button>
+          <button onclick="syncAiFlashcards()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">+ Sync ${(r.flashcards||[]).length} Flashcards</button>
+          <button onclick="sendAiNotesToReader()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">🎧 Read Aloud</button>
+        </div>
+      </div>
+
+      <!-- 20-YR PYQ RELEVANCE -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-orange-50 dark:bg-brand-950/30 border border-orange-200 dark:border-brand-900/50 text-sm">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-brand-700 dark:text-brand-300 mb-1">🎯 MPSC Combined (Group B & C) Pattern</h4>
+          <p class="leading-relaxed">${escapeHtml(r.pyqWeightage?.combinedRelevance || '')}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 text-sm">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">🏛️ MPSC Rajyaseva (Prelims + Mains) Pattern</h4>
+          <p class="leading-relaxed">${escapeHtml(r.pyqWeightage?.rajyasevaRelevance || '')}</p>
+        </div>
+      </div>
+
+      <!-- EXAM GOLD & TRAPS -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40">
+          <h4 class="font-bold text-sm text-emerald-800 dark:text-emerald-300 mb-2">🔥 Must-Memorize (Exam Gold)</h4>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">${(r.mustMemorizeFacts || []).map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+          ${r.mnemonic ? `<div class="mt-3 p-3 rounded-lg bg-violet-100/70 dark:bg-violet-950/40 text-xs"><b>🧠 Memory Trick:</b> ${escapeHtml(r.mnemonic)}</div>` : ''}
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40">
+            <h4 class="font-bold text-sm text-rose-800 dark:text-rose-300 mb-2">⚠️ Common MPSC Negative-Marking Traps</h4>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">${(r.mpscTraps || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          </div>
+
+          ${booksHtml ? `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold text-sm mb-2">📚 Standard MPSC Books & Authors</h4>
+            <ul class="space-y-1.5 text-xs sm:text-sm">${booksHtml}</ul>
+          </div>` : ''}
+        </div>
+      </div>
+
+      <!-- NOTES AUDIT EXTRA SECTIONS (SKIP + MISSING GAPS) -->
+      ${(r.safeToSkip?.length || r.missingGaps?.length) ? `
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
+          <h4 class="font-bold text-sm text-amber-800 dark:text-amber-300 mb-2">🔎 Missing PYQ Gaps (Not in Your Notes)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">${(r.missingGaps || []).map(g => `<li>${escapeHtml(g)}</li>`).join('')}</ul>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <h4 class="font-bold text-sm text-slate-700 dark:text-slate-300 mb-2">⏭️ Low-Priority / Safe to Skim</h4>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">${(r.safeToSkip || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        </div>
+      </div>` : ''}
+
+      <!-- RAJYASEVA DESCRIPTIVE MAINS -->
+      ${r.rajyasevaMains?.question ? `
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-sm space-y-1.5">
+        <h4 class="font-bold text-sm">✍️ Rajyaseva Descriptive Mains (15-Mark Framework)</h4>
+        <p class="font-semibold text-indigo-700 dark:text-indigo-300">Q: ${escapeHtml(r.rajyasevaMains.question)}</p>
+        <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">${(r.rajyasevaMains.structure || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+      </div>` : ''}
+
+      <!-- EXPECTED MCQS -->
+      <div>
+        <h4 class="font-bold text-sm mb-2.5">🎯 High-Probability Expected MPSC MCQs (${(r.expectedMcqs||[]).length})</h4>
+        <div class="space-y-3">
+          ${(r.expectedMcqs || []).map((m, idx) => `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm space-y-1.5">
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <span class="font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">${escapeHtml(m.probability || 'High Probability')}</span>
+                <span class="font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(m.style || 'MPSC MCQ')}</span>
+              </div>
+              <p class="font-semibold whitespace-pre-line">Q${idx+1}. ${escapeHtml(m.q)}</p>
+              <p class="text-emerald-600 dark:text-emerald-400 font-bold">Answer: ${escapeHtml(m.options?.[m.ans] || '')}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(m.exp || '')}</p>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- YOUTUBE LECTURES -->
+      ${ytHtml ? `<div><h4 class="font-bold text-sm mb-2">📺 Recommended MPSC YouTube Lectures</h4><div class="flex flex-wrap gap-2">${ytHtml}</div></div>` : ''}
+      ${sourcesHtml}
+    </div>`;
+}
+
+function syncAiMcqs() {
+  if (!lastAiResult?.expectedMcqs?.length) return;
+  const subj = lastAiResult.subject || 'History';
+  lastAiResult.expectedMcqs.forEach(m => {
+    state.questions.unshift({
+      id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      subject: subj, prob: m.probability || 'AI Predicted',
+      q: m.q, options: m.options, ans: Number(m.ans) || 0, exp: m.exp || ''
+    });
+  });
+  saveState();
+  showToast(`Synced ${lastAiResult.expectedMcqs.length} Expected MCQs to Mock Bank!`);
+}
+function syncAiFlashcards() {
+  if (!lastAiResult?.flashcards?.length) return;
+  const subj = lastAiResult.subject || 'History';
+  lastAiResult.flashcards.forEach(c => {
+    state.flashcards.unshift({
+      id: 'aifc_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      subject: subj, front: c.front, back: c.back, nextReview: 0
+    });
+  });
+  saveState();
+  showToast(`Synced ${lastAiResult.flashcards.length} Flashcards!`);
+}
+function sendAiNotesToReader() {
+  if (!lastAiResult) return;
+  const text = `${lastAiResult.title}. Must Memorize Facts: ${(lastAiResult.mustMemorizeFacts||[]).join('. ')}. Common MPSC Traps: ${(lastAiResult.mpscTraps||[]).join('. ')}.`;
+  document.getElementById('readerInput').value = text;
+  switchTab('reader');
+  prepareReaderText();
+  showToast('Loaded into Read-Aloud Reader!');
+}
+
+// ==================== 20-YR PYQ WEIGHTAGE MAP ====================
+function renderPyqMap() {
+  const filter = document.getElementById('pyqSubjectFilter').value;
+  const items = filter === 'ALL' ? PYQ_WEIGHTAGE_DATA : PYQ_WEIGHTAGE_DATA.filter(d => d.subject === filter);
+  document.getElementById('pyqMapGrid').innerHTML = items.map(item => `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-3">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">${item.subject}</span>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${item.tier.includes('Tier 1') ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'}">${item.tier}</span>
+        </div>
+        <h3 class="font-bold text-sm sm:text-base leading-snug">${item.chapter}</h3>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">📌 ${item.avgQs}</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">📊 20-Yr Total: ${item.past20Yr}</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400"><b>Focus:</b> ${item.focus}</p>
+        <p class="text-xs text-slate-500"><b>📖 Books:</b> ${item.books}</p>
+      </div>
+      <button onclick="deepDiveFromMap('${item.chapter.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-xs font-bold transition">✨ Deep Search & Predict MCQs for This Chapter</button>
+    </div>`).join('');
+}
+
+function deepDiveFromMap(chapter) {
+  switchTab('ai');
+  switchAiMode('topic');
+  document.getElementById('aiTopicInput').value = chapter;
+  if (state.apiKey) runAiTopicResearch();
+  else showToast('Topic pre-filled! Save your free Gemini API key to run Deep Search.');
+}
+
+// ==================== MOCK TEST SIMULATOR ====================
+let mockSession = null, mockTimerInt = null;
+
+function updateMockBankCount() {
+  document.getElementById('mockBankCountText').textContent = `Total MCQs in your MPSC Bank: ${state.questions.length} questions`;
+}
+
+function startMockTest(mistakesOnly = false) {
+  let pool = [];
+  if (mistakesOnly) {
+    if (!state.mistakes.length) return showToast('Mistake Notebook is empty!');
+    pool = state.mistakes.map(m => ({ ...m }));
+    switchTab('mock');
+  } else {
+    const subj = document.getElementById('mockSubjectFilter').value;
+    pool = subj === 'ALL' ? [...state.questions] : state.questions.filter(q => q.subject === subj);
+    if (!pool.length) return showToast('No MCQs found for this subject.');
+  }
+
+  const mins = parseInt(document.getElementById('mockDurationInput').value) || 15;
+  mockSession = {
+    questions: pool,
+    answers: new Array(pool.length).fill(null),
+    review: new Array(pool.length).fill(false),
+    current: 0,
+    totalSec: mins * 60,
+    secLeft: mins * 60
+  };
+
+  document.getElementById('mockSetupView').classList.add('hidden');
+  document.getElementById('mockResultView').classList.add('hidden');
+  document.getElementById('mockActiveView').classList.remove('hidden');
+
+  clearInterval(mockTimerInt);
+  mockTimerInt = setInterval(() => {
+    mockSession.secLeft--;
+    const m = String(Math.floor(mockSession.secLeft / 60)).padStart(2, '0');
+    const s = String(mockSession.secLeft % 60).padStart(2, '0');
+    document.getElementById('mockTimerDisplay').textContent = `${m}:${s}`;
+    if (mockSession.secLeft <= 0) submitMockTest();
+  }, 1000);
+
+  renderMockQuestion();
+}
+
+function renderMockQuestion() {
+  const { questions, answers, review, current } = mockSession;
+  const q = questions[current];
+  document.getElementById('mockProgressLabel').textContent = `Question ${current + 1} / ${questions.length}`;
+  document.getElementById('mockQSubjectTag').textContent = q.subject || 'MPSC';
+  const pTag = document.getElementById('mockProbTag');
+  if (q.prob) { pTag.textContent = q.prob; pTag.classList.remove('hidden'); } else { pTag.classList.add('hidden'); }
+
+  document.getElementById('mockQuestionText').textContent = q.q;
+  const labels = ['A', 'B', 'C', 'D'];
+  document.getElementById('mockOptionsList').innerHTML = q.options.map((opt, idx) => {
+    const sel = answers[current] === idx;
+    return `
+      <button onclick="selectMockOption(${idx})" class="w-full text-left p-3.5 rounded-xl border text-sm transition flex items-start gap-3 ${sel ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/40 font-semibold' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+        <span class="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold ${sel ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${labels[idx]}</span>
+        <span>${escapeHtml(opt)}</span>
+      </button>`;
+  }).join('');
+
+  document.getElementById('markReviewBtn').textContent = review[current] ? '★ Marked' : '⚑ Review';
+  document.getElementById('mockPaletteGrid').innerHTML = questions.map((_, i) => {
+    let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+    if (review[i]) cls = 'bg-amber-400 text-slate-900 font-bold';
+    else if (answers[i] !== null) cls = 'bg-emerald-500 text-white font-bold';
+    if (i === current) cls += ' ring-2 ring-brand-600 ring-offset-1 dark:ring-offset-slate-900';
+    return `<button onclick="jumpMockQuestion(${i})" class="h-9 rounded-lg text-xs ${cls}">${i + 1}</button>`;
+  }).join('');
+}
+
+function selectMockOption(i) { mockSession.answers[mockSession.current] = i; renderMockQuestion(); }
+function clearCurrentAnswer() { mockSession.answers[mockSession.current] = null; renderMockQuestion(); }
+function toggleReviewFlag() { mockSession.review[mockSession.current] = !mockSession.review[mockSession.current]; renderMockQuestion(); }
+function jumpMockQuestion(i) { mockSession.current = i; renderMockQuestion(); }
+function navQuestion(d) {
+  const n = mockSession.current + d;
+  if (n >= 0 && n < mockSession.questions.length) { mockSession.current = n; renderMockQuestion(); }
+}
+
+function submitMockTest() {
+  clearInterval(mockTimerInt);
+  const { questions, answers, totalSec, secLeft } = mockSession;
+  const isComb = state.examMode === 'combined';
+  const posMark = isComb ? 1 : 2;
+  const negMark = isComb ? 0.25 : 0.50;
+
+  let correct = 0, wrong = 0, skipped = 0;
+  questions.forEach((q, i) => {
+    if (answers[i] === null) skipped++;
+    else if (answers[i] === q.ans) correct++;
+    else {
+      wrong++;
+      if (!state.mistakes.some(m => m.q === q.q)) {
+        state.mistakes.unshift({ ...q, errorType: 'Factual Recall', userNote: '', aiExplain: '' });
+      }
+    }
+  });
+
+  saveState();
+  const score = (correct * posMark - wrong * negMark).toFixed(2);
+  const maxScore = (questions.length * posMark).toFixed(0);
+  const acc = (correct + wrong) ? Math.round((correct / (correct + wrong)) * 100) : 0;
+  const timeUsed = Math.max(1, totalSec - secLeft);
+  const secPerQ = Math.round(timeUsed / Math.max(1, correct + wrong));
+
+  document.getElementById('mockActiveView').classList.add('hidden');
+  const resDiv = document.getElementById('mockResultView');
+  resDiv.classList.remove('hidden');
+
+  resDiv.innerHTML = `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-extrabold">${isComb ? 'MPSC Combined' : 'MPSC Rajyaseva'} Scorecard</h3>
+          <p class="text-xs text-slate-500">Marking: +${posMark} / -${negMark} • Speed: <b>${secPerQ} sec/Q</b> ${isComb ? '(Target: ≤36s)' : '(Target: ≤60s)'}</p>
+        </div>
+        <button onclick="resetMockUI()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">New Test</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-4 rounded-xl bg-brand-50 dark:bg-brand-950/40"><div class="text-2xl font-extrabold text-brand-600">${score} / ${maxScore}</div><div class="text-xs text-slate-500">MPSC Score</div></div>
+        <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><div class="text-2xl font-extrabold text-emerald-600">${correct}</div><div class="text-xs text-slate-500">Correct (+${posMark})</div></div>
+        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40"><div class="text-2xl font-extrabold text-rose-600">${wrong}</div><div class="text-xs text-slate-500">Wrong (-${negMark})</div></div>
+        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40"><div class="text-2xl font-extrabold text-amber-600">${acc}%</div><div class="text-xs text-slate-500">Accuracy</div></div>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="font-bold text-sm">Detailed Solution Review</h4>
+        ${questions.map((q, i) => {
+          const ua = answers[i];
+          const badge = ua === null ? '<span class="text-slate-500 font-bold">Skipped</span>'
+            : ua === q.ans ? '<span class="text-emerald-600 font-bold">✓ Correct</span>'
+            : '<span class="text-rose-600 font-bold">✗ Wrong</span>';
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-sm space-y-1.5">
+              <div class="flex justify-between text-xs"><span class="font-bold text-brand-600">${q.subject}</span>${badge}</div>
+              <p class="font-medium whitespace-pre-line">${escapeHtml(q.q)}</p>
+              <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Correct: ${escapeHtml(q.options[q.ans])}</p>
+              ${ua !== null && ua !== q.ans ? `<p class="text-xs text-rose-500">Your Answer: ${escapeHtml(q.options[ua])}</p>` : ''}
+              <p class="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg">${escapeHtml(q.exp)}</p>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function resetMockUI() {
+  document.getElementById('mockResultView').classList.add('hidden');
+  document.getElementById('mockSetupView').classList.remove('hidden');
+  updateMockBankCount();
+}
+
+function openAddQuestionModal() {
+  openModal(`
+    <h3 class="text-lg font-extrabold mb-3">Add MPSC MCQ</h3>
+    <div class="space-y-3 text-sm">
+      <select id="nqSubj" class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800">
+        <option>History</option><option>Geography</option><option>Polity</option><option>Economy</option><option>General Science</option><option>Environment</option><option>Current Affairs</option>
+      </select>
+      <textarea id="nqText" rows="3" placeholder="Question stem..." class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800"></textarea>
+      <input id="nqO0" placeholder="Option A" class="w-full p-2 rounded-xl border dark:border-slate-700 dark:bg-slate-800" />
+      <input id="nqO1" placeholder="Option B" class="w-full p-2 rounded-xl border dark:border-slate-700 dark:bg-slate-800" />
+      <input id="nqO2" placeholder="Option C" class="w-full p-2 rounded-xl border dark:border-slate-700 dark:bg-slate-800" />
+      <input id="nqO3" placeholder="Option D" class="w-full p-2 rounded-xl border dark:border-slate-700 dark:bg-slate-800" />
+      <select id="nqAns" class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800">
+        <option value="0">Correct: Option A</option><option value="1">Correct: Option B</option><option value="2">Correct: Option C</option><option value="3">Correct: Option D</option>
+      </select>
+      <textarea id="nqExp" rows="2" placeholder="Explanation..." class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveNewQuestion()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Save MCQ</button>
+      </div>
+    </div>`);
+}
+function saveNewQuestion() {
+  const q = document.getElementById('nqText').value.trim();
+  const options = [0,1,2,3].map(i => document.getElementById('nqO'+i).value.trim());
+  if (!q || options.some(o => !o)) return showToast('Fill question and all 4 options.');
+  state.questions.unshift({
+    id: 'mq_' + Date.now(), subject: document.getElementById('nqSubj').value,
+    q, options, ans: parseInt(document.getElementById('nqAns').value), exp: document.getElementById('nqExp').value.trim()
+  });
+  saveState(); updateMockBankCount(); closeModal(); showToast('MCQ added!');
+}
+function openBulkImportModal() {
+  openModal(`
+    <h3 class="text-lg font-extrabold mb-2">Bulk JSON Import MCQs</h3>
+    <p class="text-xs text-slate-500 mb-3">Paste array: <code>[{"subject":"History","q":"...","options":["A","B","C","D"],"ans":0,"exp":"..."}]</code></p>
+    <textarea id="bulkJsonInput" rows="7" class="w-full p-3 rounded-xl border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono"></textarea>
+    <div class="flex justify-end gap-2 mt-3">
+      <button onclick="closeModal()" class="px-4 py-2 rounded-xl border dark:border-slate-700 text-xs font-semibold">Cancel</button>
+      <button onclick="processBulkImport()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Import</button>
+    </div>`);
+}
+function processBulkImport() {
+  try {
+    const arr = JSON.parse(document.getElementById('bulkJsonInput').value);
+    arr.forEach(item => {
+      if (item.q && Array.isArray(item.options)) {
+        state.questions.unshift({ id: 'mb_' + Date.now() + Math.random(), subject: item.subject || 'History', q: item.q, options: item.options, ans: Number(item.ans)||0, exp: item.exp || '' });
+      }
+    });
+    saveState(); updateMockBankCount(); closeModal(); showToast(`Imported ${arr.length} MCQs!`);
+  } catch { showToast('Invalid JSON format.'); }
+}
+
+// ==================== MISTAKE NOTEBOOK ====================
+function renderMistakes() {
+  const list = document.getElementById('mistakesList');
+  if (!state.mistakes.length) {
+    list.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">No mistakes yet! Take a Mock Test and wrong answers will automatically collect here.</div>`;
+    return;
+  }
+  list.innerHTML = state.mistakes.map((m, idx) => `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">${escapeHtml(m.subject)}</span>
+          <select onchange="updateMistakeType(${idx}, this.value)" class="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1">
+            ${['Factual Recall','Date/Name Swap','Conceptual Gap','Silly/Haste Error'].map(t => `<option ${m.errorType===t?'selected':''}>${t}</option>`).join('')}
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="explainMistakeWithAi(${idx})" class="px-3 py-1 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-semibold">✨ Gemini Trap & Mnemonic</button>
+          <button onclick="removeMistake(${idx})" class="px-2.5 py-1 rounded-lg border border-emerald-300 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">✓ Mastered</button>
+        </div>
+      </div>
+      <p class="text-sm font-medium whitespace-pre-line">${escapeHtml(m.q)}</p>
+      <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Correct: ${escapeHtml(m.options[m.ans])}</p>
+      <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(m.exp)}</p>
+      ${m.aiExplain ? `<div class="p-3 rounded-xl bg-orange-50 dark:bg-brand-950/30 border border-orange-200 dark:border-brand-800/50 text-xs whitespace-pre-line">${escapeHtml(m.aiExplain)}</div>` : ''}
+      <input type="text" value="${escapeHtml(m.userNote || '')}" onchange="updateMistakeNote(${idx}, this.value)" placeholder="Personal revision trick..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+    </div>`).join('');
+}
+function updateMistakeType(i, v) { state.mistakes[i].errorType = v; saveState(); }
+function updateMistakeNote(i, v) { state.mistakes[i].userNote = v; saveState(); }
+function removeMistake(i) { state.mistakes.splice(i, 1); saveState(); renderMistakes(); showToast('Marked as mastered!'); }
+async function explainMistakeWithAi(idx) {
+  const m = state.mistakes[idx];
+  showToast('Asking Gemini for MPSC trap analysis & mnemonic...');
+  try {
+    const prompt = `In ${state.aiLang}, explain the exact MPSC trap in this question and give a short 1-line memory trick/mnemonic (max 110 words).\nQ: ${m.q}\nAnswer: ${m.options[m.ans]}`;
+    const { text } = await callGeminiAPI(prompt, false, false);
+    state.mistakes[idx].aiExplain = text;
+    saveState(); renderMistakes();
+  } catch (e) { showToast('AI Error: ' + e.message); }
+}
+
+// ==================== FLASHCARDS ====================
+let fcFlipped = false, currentFc = null;
+function renderFlashcardView() {
+  const filter = document.getElementById('fcSubjectFilter').value;
+  const filtered = filter === 'ALL' ? state.flashcards : state.flashcards.filter(c => c.subject === filter);
+  const due = filtered.filter(c => (c.nextReview || 0) <= Date.now());
+  document.getElementById('flashcardStatsText').textContent = `${due.length} due now • ${filtered.length} total cards`;
+
+  const stage = document.getElementById('flashcardStage');
+  if (!due.length) {
+    stage.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200 dark:border-slate-800 text-center space-y-3"><div class="text-4xl">🎉</div><h3 class="font-extrabold text-lg">All caught up!</h3><button onclick="resetAllFlashcardsDue()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Review All Anyway</button></div>`;
+    return;
+  }
+  currentFc = due[0]; fcFlipped = false;
+  stage.innerHTML = `
+    <div class="perspective-1000 cursor-pointer" onclick="flipCard()">
+      <div id="fcInner" class="relative w-full min-h-[260px] transition-transform duration-500 transform-style-3d">
+        <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col justify-between">
+          <div class="flex justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">${escapeHtml(currentFc.subject)}</span><span class="text-xs text-slate-400">Tap to flip</span></div>
+          <div class="text-lg font-bold text-center my-auto whitespace-pre-line">${escapeHtml(currentFc.front)}</div>
+          <div class="text-center text-xs text-slate-400">Reveal answer</div>
+        </div>
+        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-slate-800 dark:to-slate-900 rounded-2xl p-8 border border-brand-200 dark:border-brand-800 shadow-lg flex flex-col justify-between">
+          <div class="text-xs font-bold text-brand-600">ANSWER</div>
+          <div class="text-sm sm:text-base leading-relaxed my-auto whitespace-pre-line">${escapeHtml(currentFc.back)}</div>
+          <div class="text-center text-xs text-slate-400">Rate recall below</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-4 gap-2.5 mt-5">
+      <button onclick="rateCard(0)" class="py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold text-xs">Again<br><span class="font-normal">1m</span></button>
+      <button onclick="rateCard(1)" class="py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-bold text-xs">Hard<br><span class="font-normal">1d</span></button>
+      <button onclick="rateCard(3)" class="py-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs">Good<br><span class="font-normal">3d</span></button>
+      <button onclick="rateCard(7)" class="py-2.5 rounded-xl bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold text-xs">Easy<br><span class="font-normal">7d</span></button>
+    </div>`;
+}
+function flipCard() { fcFlipped = !fcFlipped; document.getElementById('fcInner').classList.toggle('rotate-y-180', fcFlipped); }
+function rateCard(days) {
+  currentFc.nextReview = Date.now() + (days === 0 ? 60000 : days * 86400000);
+  saveState(); renderFlashcardView();
+}
+function resetAllFlashcardsDue() { state.flashcards.forEach(c => c.nextReview = 0); saveState(); renderFlashcardView(); }
+function openAddFlashcardModal() {
+  openModal(`
+    <h3 class="text-lg font-extrabold mb-3">New MPSC Flashcard</h3>
+    <div class="space-y-3 text-sm">
+      <select id="nfcSubj" class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800">
+        <option>History</option><option>Geography</option><option>Polity</option><option>Economy</option><option>General Science</option><option>Environment</option>
+      </select>
+      <textarea id="nfcFront" rows="2" placeholder="Front (Term / Date / Article)..." class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800"></textarea>
+      <textarea id="nfcBack" rows="4" placeholder="Back (Answer / Trick)..." class="w-full p-2.5 rounded-xl border dark:border-slate-700 dark:bg-slate-800"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="saveNewFlashcard()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Add</button>
+      </div>
+    </div>`);
+}
+function saveNewFlashcard() {
+  const f = document.getElementById('nfcFront').value.trim(), b = document.getElementById('nfcBack').value.trim();
+  if (!f || !b) return showToast('Enter front and back.');
+  state.flashcards.unshift({ id: 'mfc_' + Date.now(), subject: document.getElementById('nfcSubj').value, front: f, back: b, nextReview: 0 });
+  saveState(); closeModal(); renderFlashcardView(); showToast('Flashcard added!');
+}
+
+// ==================== READ-ALOUD READER & PDF ====================
+let readerSentences = [], readerIdx = 0, readerVoices = [];
+function initVoices() {
+  readerVoices = speechSynthesis.getVoices();
+  const sel = document.getElementById('voiceSelect');
+  if (sel) sel.innerHTML = readerVoices.map((v, i) => `<option value="${i}">${v.name.slice(0,24)} (${v.lang})</option>`).join('');
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = initVoices; setTimeout(initVoices, 300); }
+
+async function extractTextFromFile(file) {
+  if (file.name.toLowerCase().endsWith('.pdf')) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    let text = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const content = await (await pdf.getPage(p)).getTextContent();
+      text += content.items.map(it => it.str).join(' ') + '\n\n';
+    }
+    return text.trim();
+  }
+  return await file.text();
+}
+async function loadFileIntoTextarea(e, targetId) {
+  const file = e.target.files[0]; if (!file) return;
+  showToast('Extracting text from ' + file.name + '...');
+  try {
+    document.getElementById(targetId).value = await extractTextFromFile(file);
+    showToast('File loaded successfully!');
+  } catch (err) { showToast('Error reading file: ' + err.message); }
+}
+async function loadReaderFile(e) { await loadFileIntoTextarea(e, 'readerInput'); prepareReaderText(); }
+function prepareReaderText() {
+  stopReader();
+  const raw = document.getElementById('readerInput').value.trim();
+  if (!raw) return showToast('Paste text or load a PDF first.');
+  readerSentences = raw.match(/[^.!?\n।]+[.!?\n।]*/g)?.map(s => s.trim()).filter(Boolean) || [raw];
+  readerIdx = 0;
+  document.getElementById('readerOutput').innerHTML = readerSentences.map((s, i) =>
+    `<span id="sent-${i}" onclick="jumpReader(${i})" class="sentence-span">${escapeHtml(s)} </span>`
+  ).join('');
+}
+function speakSentence(i) {
+  if (i >= readerSentences.length) { stopReader(); return; }
+  readerIdx = i;
+  document.querySelectorAll('.sentence-span').forEach(el => el.classList.remove('sentence-active'));
+  const el = document.getElementById('sent-' + i);
+  if (el) { el.classList.add('sentence-active'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  const u = new SpeechSynthesisUtterance(readerSentences[i]);
+  u.rate = parseFloat(document.getElementById('readerRate').value) || 1.25;
+  const v = readerVoices[document.getElementById('voiceSelect').value];
+  if (v) u.voice = v;
+  u.onend = () => { if (readerIdx === i) speakSentence(i + 1); };
+  speechSynthesis.speak(u);
+}
+function playReader() {
+  if (!readerSentences.length) prepareReaderText();
+  if (!readerSentences.length) return;
+  if (speechSynthesis.paused) { speechSynthesis.resume(); return; }
+  speechSynthesis.cancel(); speakSentence(readerIdx);
+}
+function pauseReader() { speechSynthesis.pause(); }
+function stopReader() { speechSynthesis.cancel(); document.querySelectorAll('.sentence-span').forEach(el => el.classList.remove('sentence-active')); }
+function jumpReader(i) { speechSynthesis.cancel(); speakSentence(i); }
+function sendReaderToAi() {
+  const txt = document.getElementById('readerInput').value.trim();
+  if (!txt) return showToast('Load text in reader first.');
+  document.getElementById('aiNotesInput').value = txt;
+  switchTab('ai'); switchAiMode('notes');
+  showToast('Sent to 20-Yr PYQ Notes Analyzer!');
+}
+
+// ==================== SYLLABUS ====================
+let activeSyllabusPaper = 'ALL';
+function renderSyllabus() {
+  const papers = ['ALL', ...new Set(state.syllabus.map(s => s.paper))];
+  document.getElementById('syllabusFilterPills').innerHTML = papers.map(p => `
+    <button onclick="activeSyllabusPaper='${p}';renderSyllabus()" class="px-3 py-1.5 rounded-full text-xs font-semibold ${activeSyllabusPaper===p?'bg-brand-600 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${p}</button>
+  `).join('');
+  const items = activeSyllabusPaper === 'ALL' ? state.syllabus : state.syllabus.filter(s => s.paper === activeSyllabusPaper);
+  document.getElementById('syllabusList').innerHTML = items.map(s => {
+    const cls = s.conf === 'Strong' ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+      : s.conf === 'Medium' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+      : 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+    return `
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${escapeHtml(s.paper)}</span>
+            <button onclick="cycleConfidence('${s.id}')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${s.conf}</button>
+          </div>
+          <p class="font-semibold text-sm mt-1">${escapeHtml(s.topic)}</p>
+          <input type="text" value="${escapeHtml(s.note||'')}" onchange="updateSyllabusNote('${s.id}', this.value)" placeholder="Book / micro-note..." class="mt-1.5 w-full sm:max-w-md px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          ${['r1','r2','r3'].map(k => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${s[k]?'checked':''} onchange="toggleSyllabusRev('${s.id}','${k}')" class="w-4 h-4 accent-brand-600 rounded" /><span>${k.toUpperCase()}</span></label>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+function toggleSyllabusRev(id, k) { const x = state.syllabus.find(s => s.id === id); if (x) { x[k] = !x[k]; saveState(); } }
+function cycleConfidence(id) {
+  const o = ['Weak','Medium','Strong'], x = state.syllabus.find(s => s.id === id);
+  if (x) { x.conf = o[(o.indexOf(x.conf)+1)%3]; saveState(); renderSyllabus(); }
+}
+function updateSyllabusNote(id, v) { const x = state.syllabus.find(s => s.id === id); if (x) { x.note = v; saveState(); } }
+function addCustomSyllabusTopic() {
+  const paper = prompt('Exam Paper (Combined Prelims / Combined Mains / Rajyaseva Prelims / Rajyaseva Mains):', 'Combined Prelims');
+  const topic = prompt('Topic name:');
+  if (paper && topic) {
+    state.syllabus.push({ id: 'ms_' + Date.now(), paper: paper.trim(), topic: topic.trim(), r1: false, r2: false, r3: false, conf: 'Weak', note: '' });
+    saveState(); renderSyllabus(); showToast('Topic added!');
+  }
+}
+
+// ==================== UTILS ====================
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  document.getElementById('modalOverlay').classList.add('flex');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  document.getElementById('modalOverlay').classList.remove('flex');
+}
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ==================== INIT ====================
+function initUI() {
+  applyTheme();
+  applyExamModeUI();
+  renderCountdowns();
+  updatePomoDisplay();
+  initApiKeyUI();
+  updateBadgesAndKPIs();
+  updateMockBankCount();
+}
+
+loadState();
+initUI();
+</script>
+</body>
+</html>
